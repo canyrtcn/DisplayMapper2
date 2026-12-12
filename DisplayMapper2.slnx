@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DisplayMapper2.Agent/DisplayMapper2.Agent.csproj" />
+    <Project Path="src/DisplayMapper2.App/DisplayMapper2.App.csproj" />
+    <Project Path="src/DisplayMapper2.Core/DisplayMapper2.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DisplayMapper2.Tests/DisplayMapper2.Tests.csproj" />
+  </Folder>
+</Solution>

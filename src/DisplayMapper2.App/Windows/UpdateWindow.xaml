@@ -1,0 +1,84 @@
+<Window x:Class="DisplayMapper2.App.Windows.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DisplayMapper 2 — Software Update"
+        Width="490"
+        Height="380"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBgBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="HeadlineText"
+                       Text="Checking for updates..."
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock x:Name="VersionSummaryText"
+                       Text="Current version: v2.0.0"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource PanelBgBrush}"
+                BorderBrush="{DynamicResource PanelBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="12">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="NotesText"
+                           Text="Contacting GitHub Releases..."
+                           TextWrapping="Wrap"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel x:Name="ProgressPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,12,0,0">
+            <TextBlock x:Name="ProgressLabel"
+                       Text="Downloading update..."
+                       FontSize="12"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Margin="0,0,0,4"/>
+            <ProgressBar x:Name="DownloadProgressBar" Height="8" Minimum="0" Maximum="100" Foreground="#2563EB"/>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="GitHubButton"
+                    Grid.Column="0"
+                    HorizontalAlignment="Left"
+                    Content="View Releases"
+                    Style="{StaticResource ModernButton}"
+                    Click="OnOpenGitHubClick"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="CloseButton"
+                        Content="Close"
+                        Width="88"
+                        Style="{StaticResource ModernButton}"
+                        Margin="0,0,8,0"
+                        Click="OnCloseClick"/>
+                <Button x:Name="InstallButton"
+                        Content="Download &amp; Install"
+                        Visibility="Collapsed"
+                        Height="38"
+                        Style="{StaticResource PrimaryButton}"
+                        Click="OnInstallClick"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
