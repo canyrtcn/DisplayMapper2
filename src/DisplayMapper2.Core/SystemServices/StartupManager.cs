@@ -270,6 +270,10 @@ public static class StartupManager
                     <RunOnlyIfIdle>false</RunOnlyIfIdle>
                     <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
                     <Priority>5</Priority>
+                    <RestartOnFailure>
+                      <Interval>PT1M</Interval>
+                      <Count>3</Count>
+                    </RestartOnFailure>
                   </Settings>
                   <Actions Context="Author">
                     <Exec>

@@ -22,7 +22,7 @@
                        FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock x:Name="VersionSummaryText"
-                       Text="Current version: v2.0.0"
+                       Text="Current version: v2.0.1"
                        FontSize="12.5"
                        Foreground="{DynamicResource TextMutedBrush}"
                        Margin="0,4,0,0"/>

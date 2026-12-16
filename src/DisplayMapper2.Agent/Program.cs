@@ -56,6 +56,7 @@ internal static class Program
             var engine = new AgentEngine(store, logger);
             var window = new TrayWindow(engine, store, logger, enableTray: !noTray);
             window.RunMessageLoop();
+            GC.KeepAlive(mutex);
             return 0;
         }
         catch (Exception ex)

@@ -31,7 +31,7 @@ public sealed record UpdateCheckResult(
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "2.0.0";
+    public const string CurrentVersion = "2.0.1";
     public const string RepoOwner = "canyrtcn";
     public const string RepoName = "DisplayMapper2";
     public static string LatestReleaseApiUrl => $"https://api.github.com/repos/{RepoOwner}/{RepoName}/releases/latest";

@@ -10,7 +10,7 @@
 [![Runtime](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet)](#)
 [![API](https://img.shields.io/badge/Display%20API-Windows%20CCD-2563EB?style=flat-square)](#)
 [![UAC](https://img.shields.io/badge/Privileges-asInvoker%20(No%20Admin)-16A34A?style=flat-square)](#)
-[![Release](https://img.shields.io/badge/Release-v2.0-18181B?style=flat-square)](#)
+[![Release](https://img.shields.io/badge/Release-v2.0.1-18181B?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-MIT-3F3F46?style=flat-square)](LICENSE)
 
 *Fix Windows resetting your monitor positions, primary display, refresh rate, and portrait orientation after reboot, logon, sleep/wake, lock screen unlock, or DisplayPort standby.*

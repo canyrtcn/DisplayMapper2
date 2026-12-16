@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using DisplayMapper2.Core.Models;
 using DisplayMapper2.Core.Storage;
@@ -20,12 +21,13 @@ internal sealed class TrayWindow
     private const uint MenuExit = 1005;
     private const uint MenuProfileBase = 2000;
 
+    private static TrayWindow? s_activeInstance;
+
     private readonly AgentEngine _engine;
     private readonly ProfileStore _store;
     private readonly AppLogger _logger;
     private readonly bool _enableTray;
 
-    private readonly WndProcDelegate _wndProcDelegate;
     private IntPtr _hwnd;
     private IntPtr _powerNotifyHandle;
     private IntPtr _trayIconHandle;
@@ -39,64 +41,93 @@ internal sealed class TrayWindow
         _store = store;
         _logger = logger;
         _enableTray = enableTray;
-        _wndProcDelegate = WndProc;
     }
 
-    public void RunMessageLoop()
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static IntPtr StaticWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        IntPtr hInstance = GetModuleHandleW(null);
-        _taskbarCreatedMsg = RegisterWindowMessageW("TaskbarCreated");
+        var instance = s_activeInstance;
+        if (instance == null)
+            return DefWindowProcW(hWnd, msg, wParam, lParam);
 
-        var wc = new WNDCLASSEXW
+        try
         {
-            cbSize = (uint)Marshal.SizeOf<WNDCLASSEXW>(),
-            lpfnWndProc = Marshal.GetFunctionPointerForDelegate(_wndProcDelegate),
-            hInstance = hInstance,
-            lpszClassName = AppPaths.AgentWindowClassName
-        };
-
-        RegisterClassExW(ref wc);
-
-        _hwnd = CreateWindowExW(
-            0,
-            AppPaths.AgentWindowClassName,
-            AppPaths.AgentWindowTitle,
-            0,
-            0, 0, 0, 0,
-            IntPtr.Zero,
-            IntPtr.Zero,
-            hInstance,
-            IntPtr.Zero);
-
-        if (_hwnd == IntPtr.Zero)
-        {
-            _logger.Error($"CreateWindowExW failed with error {Marshal.GetLastWin32Error()}.");
-            return;
+            return instance.WndProc(hWnd, msg, wParam, lParam);
         }
-
-        // Register for session unlock notifications
-        WTSRegisterSessionNotification(_hwnd, NOTIFY_FOR_THIS_SESSION);
-
-        // Register for Modern Standby / Display On notifications
-        Guid consoleDisplayGuid = GUID_CONSOLE_DISPLAY_STATE;
-        _powerNotifyHandle = RegisterPowerSettingNotification(_hwnd, ref consoleDisplayGuid, 0);
-
-        if (_enableTray)
+        catch (Exception ex)
         {
-            LoadTrayIcon();
-            AddOrUpdateTrayIcon(add: true);
+            instance._logger.Error($"Unhandled exception in WndProc (msg=0x{msg:X4})", ex);
+            return DefWindowProcW(hWnd, msg, wParam, lParam);
         }
+    }
 
-        // Trigger immediate logon apply right away (zero artificial delay!)
-        if (_engine.Settings.ApplyAtLogon)
+    public unsafe void RunMessageLoop()
+    {
+        s_activeInstance = this;
+        try
         {
-            _engine.TriggerApply("Logon");
+            IntPtr hInstance = GetModuleHandleW(null);
+            _taskbarCreatedMsg = RegisterWindowMessageW("TaskbarCreated");
+
+            delegate* unmanaged[Stdcall]<IntPtr, uint, IntPtr, IntPtr, IntPtr> wndProcPtr = &StaticWndProc;
+
+            var wc = new WNDCLASSEXW
+            {
+                cbSize = (uint)Marshal.SizeOf<WNDCLASSEXW>(),
+                lpfnWndProc = (IntPtr)wndProcPtr,
+                hInstance = hInstance,
+                lpszClassName = AppPaths.AgentWindowClassName
+            };
+
+            RegisterClassExW(ref wc);
+
+            _hwnd = CreateWindowExW(
+                0,
+                AppPaths.AgentWindowClassName,
+                AppPaths.AgentWindowTitle,
+                0,
+                0, 0, 0, 0,
+                IntPtr.Zero,
+                IntPtr.Zero,
+                hInstance,
+                IntPtr.Zero);
+
+            if (_hwnd == IntPtr.Zero)
+            {
+                _logger.Error($"CreateWindowExW failed with error {Marshal.GetLastWin32Error()}.");
+                return;
+            }
+
+            // Register for session unlock notifications
+            WTSRegisterSessionNotification(_hwnd, NOTIFY_FOR_THIS_SESSION);
+
+            // Register for Modern Standby / Display On notifications
+            Guid consoleDisplayGuid = GUID_CONSOLE_DISPLAY_STATE;
+            _powerNotifyHandle = RegisterPowerSettingNotification(_hwnd, ref consoleDisplayGuid, 0);
+
+            if (_enableTray)
+            {
+                LoadTrayIcon();
+                AddOrUpdateTrayIcon(add: true);
+            }
+
+            // Trigger immediate logon apply right away (zero artificial delay!)
+            if (_engine.Settings.ApplyAtLogon)
+            {
+                _engine.TriggerApply("Logon");
+            }
+
+            while (GetMessageW(out MSG msg, IntPtr.Zero, 0, 0) > 0)
+            {
+                TranslateMessage(ref msg);
+                DispatchMessageW(ref msg);
+            }
+
+            GC.KeepAlive(this);
         }
-
-        while (GetMessageW(out MSG msg, IntPtr.Zero, 0, 0) > 0)
+        finally
         {
-            TranslateMessage(ref msg);
-            DispatchMessageW(ref msg);
+            s_activeInstance = null;
         }
     }
 

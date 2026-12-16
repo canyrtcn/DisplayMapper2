@@ -280,12 +280,12 @@ internal static class Program
 
     private static void TestUpdateVersionComparison()
     {
-        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.1", "2.0.0"), "v2.1 should be newer than 2.0.0");
-        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.1.0", "2.0.0"), "v2.1.0 should be newer than 2.0.0");
-        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("2.0.1", "2.0.0"), "2.0.1 should be newer than 2.0.0");
-        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.0", "2.0.0"), "v2.0 should equal 2.0.0");
-        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.0.0", "2.0.0"), "v2.0.0 should not be newer than 2.0.0");
-        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("1.9.0", "2.0.0"), "1.9.0 should not be newer than 2.0.0");
+        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.1", "2.0.1"), "v2.1 should be newer than 2.0.1");
+        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.0.1", "2.0"), "v2.0.1 should be newer than 2.0");
+        Assert(DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("2.0.2", "2.0.1"), "2.0.2 should be newer than 2.0.1");
+        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.0.1", "2.0.1"), "v2.0.1 should equal 2.0.1");
+        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("v2.0", "2.0.1"), "v2.0 should not be newer than 2.0.1");
+        Assert(!DisplayMapper2.Core.SystemServices.UpdateService.IsNewerVersion("1.9.0", "2.0.1"), "1.9.0 should not be newer than 2.0.1");
     }
 
     private static MonitorInfo MakeMon(

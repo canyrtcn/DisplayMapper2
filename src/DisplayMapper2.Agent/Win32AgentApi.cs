@@ -46,8 +46,6 @@ internal static class Win32AgentApi
     public const uint LR_DEFAULTSIZE = 0x00000040;
     public const uint LR_SHARED = 0x00008000;
 
-    public delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct WNDCLASSEXW
     {
