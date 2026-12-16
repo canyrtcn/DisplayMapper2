@@ -15,7 +15,8 @@ internal static class Program
         var store = new ProfileStore();
 
         bool applyOnce = args.Any(a => string.Equals(a, "--apply-once", StringComparison.OrdinalIgnoreCase));
-        bool noTray = args.Any(a => string.Equals(a, "--no-tray", StringComparison.OrdinalIgnoreCase));
+        bool forceNoTray = args.Any(a => string.Equals(a, "--no-tray", StringComparison.OrdinalIgnoreCase));
+        bool forceTray = args.Any(a => string.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase));
         bool importV1 = args.Any(a => string.Equals(a, "--import-v1", StringComparison.OrdinalIgnoreCase));
 
         if (importV1)
@@ -54,7 +55,8 @@ internal static class Program
         try
         {
             var engine = new AgentEngine(store, logger);
-            var window = new TrayWindow(engine, store, logger, enableTray: !noTray);
+            bool enableTray = forceTray || (!forceNoTray && engine.Settings.ShowTrayIcon);
+            var window = new TrayWindow(engine, store, logger, enableTray: enableTray, forceNoTray: forceNoTray, forceTray: forceTray);
             window.RunMessageLoop();
             GC.KeepAlive(mutex);
             return 0;

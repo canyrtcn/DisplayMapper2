@@ -10,7 +10,7 @@
 [![Runtime](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet)](#)
 [![API](https://img.shields.io/badge/Display%20API-Windows%20CCD-2563EB?style=flat-square)](#)
 [![UAC](https://img.shields.io/badge/Privileges-asInvoker%20(No%20Admin)-16A34A?style=flat-square)](#)
-[![Release](https://img.shields.io/badge/Release-v2.0.1-18181B?style=flat-square)](#)
+[![Release](https://img.shields.io/badge/Release-v2.0.2-18181B?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-MIT-3F3F46?style=flat-square)](LICENSE)
 
 *Fix Windows resetting your monitor positions, primary display, refresh rate, and portrait orientation after reboot, logon, sleep/wake, lock screen unlock, or DisplayPort standby.*
@@ -86,7 +86,7 @@ DisplayMapper 2 is a ground-up native .NET 10 rewrite focused on **instant logon
 
 ### 📂 Multi-Profile Auto-Matching, Native Tray & GitHub Updater
 - **Hardware-Aware Profiles:** Save multiple setups (e.g., *Desk Dual-Monitor*, *Studio 4-Monitor*, *Single Gaming*, *TV Mode*)—DisplayMapper 2 automatically applies the profile matching the currently connected physical displays.
-- **Pure Win32 System Tray Agent:** Zero WPF overhead in the background; double-click to open the studio, right-click to switch profiles, apply immediately, pause/resume watching, or open rotating logs.
+- **Silent Background Agent (Optional Tray Icon):** Runs completely silently in the background with zero tray clutter by default (~7 MB RAM, zero WPF overhead). Optionally toggle **Show system tray icon** anytime from the UI or with `--tray`.
 - **Built-in GitHub Releases Updater:** Check for new releases and download/install updates directly inside the app via the `Updates` button.
 
 ---
@@ -138,9 +138,10 @@ DisplayMapper2/
 ### CLI Options (`DisplayMapper2.Agent.exe`)
 | Flag | Description |
 |---|---|
-| *(none)* | Runs the single-instance background agent with System Tray icon and immediate logon check. |
+| *(none)* | Runs the single-instance silent background agent (no tray icon by default unless enabled in settings) with immediate logon check. |
+| `--tray` | Forces the native Win32 System Tray icon on regardless of settings. |
+| `--no-tray` | Forces the background watcher to run silently without a System Tray icon. |
 | `--apply-once` | Performs one fast layout verification/apply cycle and exits (`0` on match/apply). |
-| `--no-tray` | Runs the background watcher silently without a System Tray icon. |
 | `--import-v1` | Losslessly imports a legacy DisplayMapper v1 `default.json` profile (read-only). |
 
 ---

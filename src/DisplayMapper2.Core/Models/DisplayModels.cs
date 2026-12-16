@@ -135,6 +135,7 @@ public sealed class AppSettings
     public string Theme { get; set; } = "System"; // System | Light | Dark
     public int MaxRetrySeconds { get; set; } = 12;
     public bool CheckUpdatesOnStartup { get; set; } = true;
+    public bool ShowTrayIcon { get; set; } = false;
 }
 
 public sealed record ApplyResult(

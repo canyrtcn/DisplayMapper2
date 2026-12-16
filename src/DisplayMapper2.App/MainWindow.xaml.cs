@@ -219,6 +219,7 @@ public partial class MainWindow : Window
             TriggerUnlockCheck.IsChecked = _settings.ApplyOnUnlock;
             TriggerWakeCheck.IsChecked = _settings.ApplyOnWake;
             TriggerDisplayChangeCheck.IsChecked = _settings.ApplyOnDisplayChange;
+            ShowTrayIconCheck.IsChecked = _settings.ShowTrayIcon;
         }
         finally
         {
@@ -736,10 +737,11 @@ public partial class MainWindow : Window
         _settings.ApplyOnUnlock = TriggerUnlockCheck.IsChecked == true;
         _settings.ApplyOnWake = TriggerWakeCheck.IsChecked == true;
         _settings.ApplyOnDisplayChange = TriggerDisplayChangeCheck.IsChecked == true;
+        _settings.ShowTrayIcon = ShowTrayIconCheck.IsChecked == true;
 
         _store.SaveSettings(_settings);
         StartupManager.NotifyAgentReload();
-        SetStatus("Agent trigger preferences saved.");
+        SetStatus("Agent preferences saved.");
     }
 
     private void UpdateAgentRunningIndicator()

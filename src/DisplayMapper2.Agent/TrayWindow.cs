@@ -26,7 +26,9 @@ internal sealed class TrayWindow
     private readonly AgentEngine _engine;
     private readonly ProfileStore _store;
     private readonly AppLogger _logger;
-    private readonly bool _enableTray;
+    private readonly bool _forceNoTray;
+    private readonly bool _forceTray;
+    private bool _trayVisible;
 
     private IntPtr _hwnd;
     private IntPtr _powerNotifyHandle;
@@ -35,13 +37,23 @@ internal sealed class TrayWindow
     private int _lastConsoleDisplayState = -1;
     private List<DisplayProfile> _menuProfiles = [];
 
-    public TrayWindow(AgentEngine engine, ProfileStore store, AppLogger logger, bool enableTray)
+    public TrayWindow(
+        AgentEngine engine,
+        ProfileStore store,
+        AppLogger logger,
+        bool enableTray,
+        bool forceNoTray = false,
+        bool forceTray = false)
     {
         _engine = engine;
         _store = store;
         _logger = logger;
-        _enableTray = enableTray;
+        _forceNoTray = forceNoTray;
+        _forceTray = forceTray;
+        _trayVisible = enableTray;
     }
+
+    private bool ShouldShowTray() => _forceTray || (!_forceNoTray && _engine.Settings.ShowTrayIcon);
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static IntPtr StaticWndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
@@ -105,7 +117,7 @@ internal sealed class TrayWindow
             Guid consoleDisplayGuid = GUID_CONSOLE_DISPLAY_STATE;
             _powerNotifyHandle = RegisterPowerSettingNotification(_hwnd, ref consoleDisplayGuid, 0);
 
-            if (_enableTray)
+            if (_trayVisible)
             {
                 LoadTrayIcon();
                 AddOrUpdateTrayIcon(add: true);
@@ -133,7 +145,7 @@ internal sealed class TrayWindow
 
     private IntPtr WndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
-        if (_enableTray && _taskbarCreatedMsg != 0 && msg == _taskbarCreatedMsg)
+        if (_trayVisible && _taskbarCreatedMsg != 0 && msg == _taskbarCreatedMsg)
         {
             // Explorer started (or restarted) after our instant logon task — add tray icon now!
             AddOrUpdateTrayIcon(add: true);
@@ -174,7 +186,7 @@ internal sealed class TrayWindow
 
             case AppPaths.WM_APP_RELOAD:
                 _engine.ReloadSettings();
-                if (_enableTray) AddOrUpdateTrayIcon(add: false);
+                SyncTrayVisibility();
                 return IntPtr.Zero;
 
             case AppPaths.WM_APP_APPLY_NOW:
@@ -402,9 +414,30 @@ internal sealed class TrayWindow
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY, ref nid);
     }
 
+    private void SyncTrayVisibility()
+    {
+        bool wantTray = ShouldShowTray();
+        if (wantTray && !_trayVisible)
+        {
+            if (_trayIconHandle == IntPtr.Zero)
+                LoadTrayIcon();
+            _trayVisible = true;
+            AddOrUpdateTrayIcon(add: true);
+        }
+        else if (!wantTray && _trayVisible)
+        {
+            RemoveTrayIcon();
+            _trayVisible = false;
+        }
+        else if (wantTray && _trayVisible)
+        {
+            AddOrUpdateTrayIcon(add: false);
+        }
+    }
+
     private void RemoveTrayIcon()
     {
-        if (!_enableTray || _hwnd == IntPtr.Zero)
+        if (!_trayVisible || _hwnd == IntPtr.Zero)
             return;
 
         var nid = new NOTIFYICONDATAW
